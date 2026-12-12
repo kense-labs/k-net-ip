@@ -45,5 +45,10 @@ fn main() {
         assert(rows.len == 1 && rows[0].value == -1);
     }
     assert(net_ip::insert(t, "::/129", 8) == 2 && net_ip::insert(t, "127.0.0.1/+2", 8) == 2 && t.size == 1);
+    var second = net_ip::Ranger { .. };
+    assert(net_ip::insert(second, "fd00::/64", 77) == 0);
+    assert(net_ip::remove(t, "fd00::/65", old) == 3);
+    assert(net_ip::containing_networks(second, "fd00::7", rows) == 0 && rows.len == 1 && rows[0].value == 77);
+    assert(net_ip::containing_networks(t, "fd00::7", rows) == 0 && rows.len == 1 && rows[0].value == -1);
     print("E2E OK");
 }
