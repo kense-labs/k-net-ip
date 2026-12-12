@@ -1,19 +1,19 @@
 # 有限域契约验证
 
-- 实现提交 `88a53c4bb44e50a489638bf85f6cdd29d0811cd0`，工具 `k v0.2.2-1-gad64ed9-dirty (runtime 2f7840622c2e)`
-- [端到端程序](../tests/e2e.k) 通过。验证范围为IPv4 与压缩 IPv6 CIDR 包含检查，拒绝跨族匹配，不支持区域 ID 和混合表示。
-- [独立判据及枚举](model.k) 生成 256 个观察值，期望为真的有 64 个，为假的有 192 个。
-- 输入边界为IPv4 末字节 0 至 255 与 /26 网段。
-- 契约文件 SHA-256 为 `3b4710d9fabff9dee7b87fe521a720091cac7412e7e0e2e2b01d1f1507befc69`。
+- 实现提交 `bc3bba79ea3de159fd802b528258127ec2313cfc`，工具 `k v0.4.1-65-gaa152f5 (runtime ad0b647c1a57)`
+- [端到端程序](../tests/e2e.k) 通过。验证范围为IPv4 与压缩 IPv6 包含检查、双栈前缀索引、同网段覆盖、精确删除和按前缀从短到长查询，删除后复用空节点。不支持区域 ID 和混合表示。
+- [独立判据及枚举](model.k) 生成 1552 个观察值，期望为真的有 904 个，为假的有 648 个。
+- 输入边界为IPv4 /26 末字节穷举，另对 IPv4 父子网段与 IPv6 主机的插入和删除穷举四步序列。逐步核对顺序、值、长度、非法掩码和失败保留。未证明任意长度序列、并发写入、套接字生命周期或完整隧道。
+- 契约文件 SHA-256 为 `dd34a9749e79705e788d86e8b66632e2bca702448d3c52ad9374c1b333c211b2`。
 
 ## 结果
 
 ```text
-states: 511 generated, 256 distinct, 0 left on queue, depth 2
-actions (times enabled): Done=255 Evaluate=255
+states: 3103 generated, 1552 distinct, 0 left on queue, depth 2
+actions (times enabled): Done=1551 Evaluate=1551
 VERDICT: PASS
-states: 513 generated, 257 distinct, 0 left on queue, depth 2
-actions (times enabled): Done=256 Evaluate=256
+states: 3105 generated, 1553 distinct, 0 left on queue, depth 2
+actions (times enabled): Done=1552 Evaluate=1552
 VERDICT: PASS
 ```
 
@@ -21,7 +21,7 @@ TLC 穷举前 N−1 和全部 N 个观察值。每个编号由 K 测试程序的
 
 ## 反例
 
-在临时副本把 `    for j in bits { if ((a[j / 8] ^ b[j / 8]) & (128 >> (j % 8)) as u8) != 0 { return false; } } return true;` 改为 `    for j in bits - 1 { if ((a[j / 8] ^ b[j / 8]) & (128 >> (j % 8)) as u8) != 0 { return false; } } return true;` 后，第 0 号观察值出现反例。预期 0，实际 1，后置条件 1。模型中反转 Observed 判断也触发 ContractHolds 违规。原始源码未被更改。
+在临时副本把 `if !t.nodes[id].present { t.size += 1; }` 改为 `if true { t.size += 1; }` 后，第 256 号观察值出现反例。预期 1，实际 1，后置条件 0。模型中反转 Observed 判断也触发 ContractHolds 违规。原始源码未被更改。
 
 ## 复核
 

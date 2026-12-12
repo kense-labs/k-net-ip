@@ -1,20 +1,22 @@
 # k-net-ip
 
-K 语言的地址与网段库。**实验性实现** · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K0403 · 地址与网段 · **实验性实现** · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
-IPv4 与压缩 IPv6 CIDR 包含检查，拒绝跨族匹配，不支持区域 ID 和混合表示。
+IPv4 与压缩 IPv6 包含检查、双栈前缀索引、同网段覆盖、精确删除和按前缀从短到长查询，删除后复用空节点。不支持区域 ID 和混合表示。
 
-## 使用
+## 使用与验证
 
-```k
-import net_ip from "kense-labs/k-net-ip@main";
-```
+在消费项目运行 `k add kense-labs/k-net-ip` 和 `k lock`，然后在源码中使用 `import net_ip;`。
 
-[实际接口](net_ip.k) · [端到端调用示例](tests/e2e.k) · [有限域验证与反例](verification/README.md)
+[实现](net_ip.k) · [端到端示例](tests/e2e.k) · [验证记录与反例](verification/README.md)
 
-```sh
-k run tests/e2e.k
-k run verification/model.k
-```
+~~~sh
+k install --locked --offline
+k test --locked --offline
+k verify
+k build --locked --offline
+~~~
 
-验证域为IPv4 末字节 0 至 255 与 /26 网段。 [原始设计](DESIGN.md)、[接口提案](API.md)与[验收规划](ACCEPTANCE.md)用于追踪后续工作，未覆盖的能力不计为已实现。
+IPv4 /26 末字节穷举，另对 IPv4 父子网段与 IPv6 主机的插入和删除穷举四步序列。逐步核对顺序、值、长度、非法掩码和失败保留。未证明任意长度序列、并发写入、套接字生命周期或完整隧道。
+
+[设计](DESIGN.md)、[接口草案](API.md)和[验收规划](ACCEPTANCE.md)保留立项时的约定。已验证边界以当前证据为准。
