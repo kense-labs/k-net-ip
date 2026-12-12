@@ -1,0 +1,8 @@
+{
+  "scope": "IPv4 与压缩 IPv6 CIDR 包含检查，拒绝跨族匹配，不支持区域 ID 和混合表示。",
+  "domain": "IPv4 末字节 0 至 255 与 /26 网段。",
+  "mutant": [
+    "    for j in bits { if ((a[j / 8] ^ b[j / 8]) & (128 >> (j % 8)) as u8) != 0 { return false; } } return true;",
+    "    for j in bits - 1 { if ((a[j / 8] ^ b[j / 8]) & (128 >> (j % 8)) as u8) != 0 { return false; } } return true;"
+  ]
+}
