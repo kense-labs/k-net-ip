@@ -1,8 +1,5 @@
 {
-  "scope": "IPv4 与压缩 IPv6 CIDR 包含检查，拒绝跨族匹配，不支持区域 ID 和混合表示。",
-  "domain": "IPv4 末字节 0 至 255 与 /26 网段。",
-  "mutant": [
-    "    for j in bits { if ((a[j / 8] ^ b[j / 8]) & (128 >> (j % 8)) as u8) != 0 { return false; } } return true;",
-    "    for j in bits - 1 { if ((a[j / 8] ^ b[j / 8]) & (128 >> (j % 8)) as u8) != 0 { return false; } } return true;"
-  ]
+  "scope": "IPv4 与压缩 IPv6 包含检查、双栈前缀索引、同网段覆盖、精确删除和按前缀从短到长查询，删除后复用空节点。不支持区域 ID 和混合表示。",
+  "domain": "IPv4 /26 末字节穷举，另对 IPv4 父子网段与 IPv6 主机的插入和删除穷举四步序列。逐步核对顺序、值、长度、非法掩码和失败保留。未证明任意长度序列、并发写入、套接字生命周期或完整隧道。",
+  "mutant": ["if !t.nodes[id].present { t.size += 1; }", "if true { t.size += 1; }"]
 }
