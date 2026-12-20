@@ -50,5 +50,6 @@ fn main() {
     assert(net_ip::remove(t, "fd00::/65", old) == 3);
     assert(net_ip::containing_networks(second, "fd00::7", rows) == 0 && rows.len == 1 && rows[0].value == 77);
     assert(net_ip::containing_networks(t, "fd00::7", rows) == 0 && rows.len == 1 && rows[0].value == -1);
+    for rc in 5 { assert(net_ip::ip_diagnostic(rc).len > 0); }
     print("E2E OK");
 }

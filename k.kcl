@@ -1,6 +1,6 @@
 package {
     name = "net_ip"
-    version = "0.2.0"
+    version = "0.2.1"
     license = "MIT"
     edition = "2026"
     description = "K0403 K 地址与网段 (网络服务 / 网络基础)"
