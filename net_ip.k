@@ -21,7 +21,7 @@ fn parse(s: const u8[:], out: u8[:]) -> i64 {
             out[2 * j] = (x >> 8) as u8; out[2 * j + 1] = x as! u8; j += 1; count += 1; } }
     if (gap && count < 8) || (!gap && count == 8) { return 16; } return 0;
 }
-fn prefix(cidr: const u8[:], data: u8[:], width: i64&) -> i64 {
+inline fn prefix(cidr: const u8[:], data: u8[:], width: i64&) -> i64 {
     if cidr.len > 43 { return 1; }
     let base, mask, has = split_once(cidr, '/');
     let n = parse(base, data);
@@ -39,13 +39,13 @@ fn prefix(cidr: const u8[:], data: u8[:], width: i64&) -> i64 {
 fn bit_at(data: const u8[:], pos: i64) -> i64 {
     return ((data[pos / 8] as i64) >> (7 - pos % 8)) & 1;
 }
-fn contains_ip(cidr: const u8[:], ip: const u8[:]) -> bool {
+inline fn contains_ip(cidr: const u8[:], ip: const u8[:]) -> bool {
     var a: u8[16] = [0; 16]; var b: u8[16] = [0; 16]; var width = 0;
     if prefix(cidr, a, width) != 0 || parse(ip, b) == 0 || contains(ip, ':') != contains(cidr, ':') { return false; }
     for i in width { if bit_at(a, i) != bit_at(b, i) { return false; } }
     return true;
 }
-fn ip_diagnostic(code: i64) -> const u8[:] {
+inline fn ip_diagnostic(code: i64) -> const u8[:] {
     if code == 0 { return "ok"; }
     if code == 1 { return "invalid address"; }
     if code == 2 { return "invalid prefix length"; }
